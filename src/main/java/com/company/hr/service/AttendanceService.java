@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.company.hr.enums.PunchSource;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -43,7 +44,7 @@ public class AttendanceService {
 
 
     @Transactional
-    public PunchOutcome recordPunch(String machineId, LocalDateTime timestamp, AttendanceType type) {
+    public PunchOutcome recordPunch(String machineId, LocalDateTime timestamp, AttendanceType type, PunchSource source) {
         User user = userRepository.findByMachineId(machineId).orElse(null);
         if (user == null) {
             log.warn("Punch ignored: no user linked to machineId={}", machineId);
@@ -58,7 +59,7 @@ public class AttendanceService {
         }
 
         Attendance attendance = Attendance.builder()
-                .user(user).timestamp(timestamp).type(type).build();
+                .user(user).timestamp(timestamp).type(type).source(source).build();
 
         if (type == AttendanceType.CHECK_IN && isFirstCheckInOfDay(user.getId(), timestamp)) {
             long lateMinutes = calculateLateMinutes(timestamp);

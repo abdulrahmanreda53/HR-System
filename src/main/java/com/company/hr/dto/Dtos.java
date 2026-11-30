@@ -2,6 +2,7 @@ package com.company.hr.dto;
 
 import com.company.hr.entity.*;
 import com.company.hr.enums.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -65,10 +66,10 @@ public final class Dtos {
 
     // ---- Attendance ----
     public record AttendanceResponse(Long id, Long userId, LocalDateTime timestamp, AttendanceType type,
-                                     Boolean isLate, Integer lateMinutes) {
+                                     Boolean isLate, Integer lateMinutes, PunchSource source) {
         public static AttendanceResponse from(Attendance a) {
             return new AttendanceResponse(a.getId(), a.getUser().getId(), a.getTimestamp(), a.getType(),
-                    a.getIsLate(), a.getLateMinutes());
+                    a.getIsLate(), a.getLateMinutes(), a.getSource());
         }
     }
 
@@ -134,6 +135,29 @@ public final class Dtos {
         public static LeaveResponse from(LeaveRequest l) {
             return new LeaveResponse(l.getId(), l.getUser().getId(), l.getUser().getFullName(),
                     l.getStartDate(), l.getEndDate(), l.getReason(), l.getStatus(), l.getHrNotes());
+        }
+    }
+
+    // ---- QR / Wi-Fi integration ----
+    public record QrPunchRequest(
+            @NotBlank String machineId,
+            LocalDateTime timestamp,
+            AttendanceType type) {}
+
+    public record QrPunchResponse(String outcome, String employeeName, LocalDateTime timestamp, AttendanceType type) {}
+
+    public record PresenceEntry(
+            @NotBlank String machineId,
+            @NotNull LocalDateTime firstSeenAt,
+            LocalDateTime lastSeenAt) {}
+
+    public record PresenceBatchRequest(@NotEmpty @Size(max = 500) List<@Valid PresenceEntry> entries) {}
+
+    public record PresenceBatchResponse(int updated, int unknownDevices) {}
+
+    public record PresenceResponse(LocalDate date, LocalDateTime firstSeenAt, LocalDateTime lastSeenAt) {
+        public static PresenceResponse from(WifiPresence p) {
+            return new PresenceResponse(p.getPresenceDate(), p.getFirstSeenAt(), p.getLastSeenAt());
         }
     }
 }

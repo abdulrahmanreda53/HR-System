@@ -2,6 +2,8 @@ package com.company.hr.entity;
 
 import com.company.hr.enums.AttendanceType;
 import jakarta.persistence.*;
+import com.company.hr.enums.PunchSource;
+import org.hibernate.annotations.ColumnDefault;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -36,4 +38,10 @@ public class Attendance {
     @Column(name = "late_minutes", nullable = false)
     @Builder.Default
     private Integer lateMinutes = 0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    @ColumnDefault("'DEVICE'")
+    @Builder.Default
+    private PunchSource source = PunchSource.DEVICE;
 }

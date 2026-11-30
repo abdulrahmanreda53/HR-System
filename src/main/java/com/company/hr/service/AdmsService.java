@@ -1,6 +1,7 @@
 package com.company.hr.service;
 
 import com.company.hr.enums.AttendanceType;
+import com.company.hr.enums.PunchSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -60,7 +61,7 @@ public class AdmsService {
             AttendanceType type = checkInCodes.contains(punch.status())
                     ? AttendanceType.CHECK_IN : AttendanceType.CHECK_OUT;
             try {
-                switch (attendanceService.recordPunch(punch.pin(), punch.timestamp(), type)) {
+                switch (attendanceService.recordPunch(punch.pin(), punch.timestamp(), type, PunchSource.DEVICE)) {
                     case RECORDED -> recorded++;
                     case DUPLICATE -> duplicates++;
                     case UNKNOWN_USER, INACTIVE_USER -> rejected++;

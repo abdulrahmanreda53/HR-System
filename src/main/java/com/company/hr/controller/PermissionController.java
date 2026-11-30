@@ -30,7 +30,8 @@ public class PermissionController {
         return permissionService.submit(me.getId(), req);
     }
 
-    @GetMapping("/me")
+    @GetMapping("/me"
+    )
     public List<PermissionResponse> mine(@AuthenticationPrincipal AppUserDetails me) {
         return permissionService.findMine(me.getId());
     }

@@ -5,6 +5,8 @@ import com.company.hr.dto.Dtos.DailyAttendanceResponse;
 import com.company.hr.security.AppUserDetails;
 import com.company.hr.service.AttendanceService;
 import com.company.hr.dto.Dtos.DailyAttendanceResponse;
+import com.company.hr.dto.Dtos.PresenceResponse;
+import com.company.hr.service.PresenceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,6 +22,7 @@ import java.util.List;
 public class AttendanceController {
 
     private final AttendanceService attendanceService;
+    private final PresenceService presenceService;
 
     @GetMapping("/me")
     public List<AttendanceResponse> mine(
@@ -53,6 +56,25 @@ public class AttendanceController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return attendanceService.getDailySummary(userId, startOrDefault(from), endOrDefault(to));
+    }
+
+
+    /** When the caller's phone was first and last seen on the office Wi-Fi each day. */
+    @GetMapping("/me/presence")
+    public List<PresenceResponse> myPresence(
+            @AuthenticationPrincipal AppUserDetails me,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return presenceService.find(me.getId(), startOrDefault(from), endOrDefault(to));
+    }
+
+    @GetMapping("/user/{userId}/presence")
+    @PreAuthorize("hasRole('HR')")
+    public List<PresenceResponse> presenceForUser(
+            @PathVariable Long userId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return presenceService.find(userId, startOrDefault(from), endOrDefault(to));
     }
 
     private LocalDate startOrDefault(LocalDate from) {

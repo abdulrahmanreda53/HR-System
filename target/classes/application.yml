@@ -8,7 +8,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update        # use Flyway/Liquibase + "validate" in production
+      ddl-auto: update
     properties:
       hibernate:
         format_sql: true
@@ -17,12 +17,12 @@ server:
   port: 8080
 
 jwt:
-  # Base64-encoded key, at least 256 bits. Override with the JWT_SECRET env var in every real environment.
+
   secret: ${JWT_SECRET:nEYQZL9foTI6X0+h2kKyoTUT+MjAUqelBTiG23jxPyQ=}
-  expiration-ms: 86400000      # 24h
+  expiration-ms: 86400000
 
 adms:
-  # Comma-separated device serial numbers allowed to push data. Empty = accept any device.
+
   allowed-serials: ${ADMS_ALLOWED_SERIALS:}
 
 app:
@@ -31,3 +31,7 @@ app:
   bootstrap:
     admin-email: ${ADMIN_EMAIL:admin@company.com}
     admin-password: ${ADMIN_PASSWORD:ChangeMe123!}
+
+    integrations:
+      qr-api-key: ${QR_API_KEY:}
+
